@@ -1,0 +1,38 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Избранное{% endblock %}
+
+{% block content %}
+<h2>Избранное</h2>
+<div class="row">
+    {% for fav in favorites %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ fav.content_object.name }}</h5>
+                    <p class="card-text">Тип: {{ fav.content_type.model|capfirst }}</p>
+                    <a href="{{ fav.content_object.get_absolute_url }}" class="btn btn-sm btn-outline-primary">Открыть</a>
+                    <button class="btn btn-sm btn-outline-danger remove-fav" data-fav-id="{{ fav.id }}">Удалить</button>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Избранное пусто.</p>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.remove-fav').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const favId = this.dataset.favId;
+            fetch("{% url 'main:remove_from_favorites' %}", {
+                method: 'POST',
+                headers: {'X-CSRFToken': '{{ csrf_token }}'},
+                body: new URLSearchParams({'fav_id': favId})
+            }).then(() => location.reload());
+        });
+    });
+</script>
+{% endblock %}

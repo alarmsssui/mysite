@@ -1,0 +1,28 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Страны{% endblock %}
+
+{% block content %}
+<h2>Страны</h2>
+<div class="row">
+    {% for country in countries %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if country.image %}
+                    <img src="{{ country.image.url }}" class="card-img-top" alt="{{ country.name }}">
+                {% else %}
+                    <div class="bg-secondary text-center py-5 text-white">Фото</div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ country.name }}</h5>
+                    <p class="card-text">{{ country.description|truncatewords:15 }}</p>
+                    <a href="{% url 'main:country_detail' country.slug %}" class="btn btn-sm btn-outline-primary">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">Страны пока не добавлены.</p>
+    {% endfor %}
+</div>
+{% endblock %}

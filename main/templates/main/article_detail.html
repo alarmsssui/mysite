@@ -1,0 +1,24 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h1 class="mb-3">{{ article.title }}</h1>
+        <p class="text-muted">
+            <i class="bi bi-calendar"></i> {{ article.published_at|date:"d.m.Y" }}
+            {% if article.author %}| <i class="bi bi-person"></i> {{ article.author.username }}{% endif %}
+        </p>
+        {% if article.image %}
+            <img src="{{ article.image.url }}" class="img-fluid rounded mb-4" alt="{{ article.title }}">
+        {% endif %}
+        <div class="content">
+            {{ article.content|linebreaks }}
+        </div>
+        <hr>
+        <a href="{% url 'main:article_list' %}" class="btn btn-outline-secondary">← Назад к списку статей</a>
+    </div>
+</div>
+{% endblock %}

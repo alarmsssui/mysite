@@ -1,0 +1,29 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<h2>Мои бронирования</h2>
+<div class="list-group">
+    {% for booking in bookings %}
+        <div class="list-group-item">
+            <div class="d-flex justify-content-between">
+                <h5>{{ booking.resort.name }}</h5>
+                <span class="badge 
+                    {% if booking.status == 'pending' %}bg-warning
+                    {% elif booking.status == 'confirmed' %}bg-success
+                    {% elif booking.status == 'cancelled' %}bg-danger
+                    {% else %}bg-secondary{% endif %}">
+                    {{ booking.get_status_display }}
+                </span>
+            </div>
+            <p>{{ booking.check_in }} – {{ booking.check_out }}, {{ booking.guests }} гостей</p>
+            <p>Сумма: {{ booking.total_price }} ₽</p>
+            <a href="{% url 'main:booking_detail' booking.id %}" class="btn btn-sm btn-outline-primary">Детали</a>
+            {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+                <a href="{% url 'main:cancel_booking' booking.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Отменить бронирование?')">Отменить</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>У вас пока нет бронирований.</p>
+    {% endfor %}
+</div>
+{% endblock %}

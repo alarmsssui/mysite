@@ -1,0 +1,101 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Карта курортов{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #map {
+        height: 500px;
+        width: 100%;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        background-color: #e0e0e0; /* временно, чтобы видеть контейнер */
+    }
+    .filter-card {
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Карта курортов</h2>
+
+<div class="card filter-card">
+    <div class="card-header bg-white fw-bold">Фильтр</div>
+    <div class="card-body">
+        <form method="get" class="row g-3" id="filter-form">
+            <div class="col-md-4">
+                <label class="form-label">Страна</label>
+                <select name="country" class="form-select">
+                    <option value="">Все</option>
+                    {% for c in countries %}
+                        <option value="{{ c.id }}" {% if selected_country == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Цена от (₽)</label>
+                <input type="number" name="price_min" class="form-control" value="{{ selected_price_min|default:'' }}" placeholder="от">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Цена до (₽)</label>
+                <input type="number" name="price_max" class="form-control" value="{{ selected_price_max|default:'' }}" placeholder="до">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Применить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="map"></div>
+
+{% if not resorts_data %}
+    <div class="alert alert-warning">Нет курортов с координатами для отображения на карте.</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const resortsData = {{ resorts_json|safe }};
+        console.log('resortsData:', resortsData); // отладка
+
+        if (!resortsData || resortsData.length === 0) {
+            document.getElementById('map').innerHTML = '<div class="alert alert-info">Нет курортов для отображения. Добавьте координаты в админке.</div>';
+            return;
+        }
+
+        // Инициализация карты с центром по средним координатам или Москве
+        let centerLat = 55.751244;
+        let centerLng = 37.618423;
+        if (resortsData.length && resortsData[0].lat && resortsData[0].lng) {
+            centerLat = resortsData[0].lat;
+            centerLng = resortsData[0].lng;
+        }
+        const map = L.map('map').setView([centerLat, centerLng], 6);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
+        }).addTo(map);
+
+        // Добавление маркеров
+        resortsData.forEach(resort => {
+            if (resort.lat && resort.lng) {
+                const marker = L.marker([resort.lat, resort.lng]).addTo(map);
+                const popupContent = `
+                    <div>
+                        <strong>${resort.name}</strong><br>
+                        <i>${resort.country}</i><br>
+                        <b>${resort.price} ₽/ночь</b><br>
+                        <a href="${resort.url}" target="_blank">Подробнее</a>
+                    </div>
+                `;
+                marker.bindPopup(popupContent);
+            }
+        });
+    });
+</script>
+{% endblock %}

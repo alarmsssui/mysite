@@ -1,0 +1,244 @@
+:root {
+    --mustard: #e1ad01;
+    --mustard-dark: #c99700;
+    --graphite: #4e8787;
+    --graphite-dark: #3a6b6b;
+    --white: #ffffff;
+}
+
+/* Базовые стили */
+body {
+    background-color: var(--graphite);
+    color: var(--mustard);
+    font-family: 'Poppins', 'Montserrat', sans-serif;
+    font-weight: 500;
+}
+
+h1, h2, h3, h4, .navbar-brand, .hero-section h1 {
+    font-family: 'Bebas Neue', 'Poppins', sans-serif;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+h2 {
+    font-size: 2.2rem;
+    border-bottom: 2px solid var(--mustard);
+    display: inline-block;
+    padding-bottom: 5px;
+    margin-bottom: 20px;
+}
+
+a {
+    color: var(--mustard);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+a:hover {
+    color: var(--white);
+}
+
+/* Навигация */
+.navbar {
+    background-color: var(--graphite-dark) !important;
+    border-bottom: 2px solid var(--mustard);
+}
+.navbar-brand {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--mustard) !important;
+}
+.navbar-nav .nav-link {
+    color: var(--mustard) !important;
+    font-weight: 600;
+}
+.navbar-nav .nav-link:hover {
+    color: var(--white) !important;
+}
+
+/* Сайдбар (если используется) */
+.sidebar {
+    background-color: var(--graphite-dark);
+}
+.sidebar-nav a {
+    color: var(--mustard);
+    display: block;
+    padding: 10px 15px;
+}
+.sidebar-nav a:hover {
+    background-color: var(--mustard);
+    color: var(--graphite-dark);
+    border-radius: 8px;
+}
+
+/* Карточки – белый фон, графитовый текст */
+.card {
+    background-color: var(--white);
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+.card-title {
+    color: var(--graphite);
+    font-weight: 800;
+}
+.card-text {
+    color: var(--graphite-dark);
+}
+.card .btn-outline-primary {
+    border-color: var(--graphite);
+    color: var(--graphite);
+}
+.card .btn-outline-primary:hover {
+    background-color: var(--graphite);
+    color: var(--white);
+}
+
+/* Кнопки */
+.btn {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 30px;
+    padding: 8px 20px;
+}
+.btn-primary {
+    background-color: var(--mustard);
+    border-color: var(--mustard);
+    color: var(--graphite-dark);
+}
+.btn-primary:hover {
+    background-color: var(--mustard-dark);
+    border-color: var(--mustard-dark);
+    color: var(--white);
+}
+.btn-outline-primary {
+    border-color: var(--mustard);
+    color: var(--mustard);
+}
+.btn-outline-primary:hover {
+    background-color: var(--mustard);
+    color: var(--graphite-dark);
+}
+.btn-light {
+    background-color: var(--white);
+    color: var(--graphite);
+    border: 1px solid var(--graphite);
+}
+.btn-light:hover {
+    background-color: var(--mustard);
+    color: var(--graphite-dark);
+    border-color: var(--mustard);
+}
+
+/* Герой-секция */
+.hero-section {
+    background: linear-gradient(135deg, var(--graphite), var(--graphite-dark));
+    border-radius: 30px;
+    padding: 60px 40px;
+    margin-bottom: 40px;
+}
+.hero-section h1, .hero-section p {
+    color: var(--mustard);
+}
+.hero-section .btn-light {
+    background-color: var(--white);
+    color: var(--graphite);
+}
+
+/* Формы */
+.form-control, .form-select {
+    background-color: var(--white);
+    border: 1px solid var(--graphite);
+    color: var(--graphite-dark);
+    border-radius: 30px;
+    padding: 10px 15px;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--mustard);
+    box-shadow: 0 0 0 0.2rem rgba(225,173,1,0.25);
+}
+
+/* Таблицы */
+.table {
+    background-color: var(--white);
+    color: var(--graphite-dark);
+    border-radius: 16px;
+    overflow: hidden;
+}
+.table thead th {
+    background-color: var(--graphite);
+    color: var(--mustard);
+    font-weight: 700;
+}
+
+/* Футер */
+footer {
+    background-color: var(--graphite-dark) !important;
+    color: var(--mustard);
+    border-top: 2px solid var(--mustard);
+}
+footer a {
+    color: var(--mustard);
+}
+footer a:hover {
+    color: var(--white);
+}
+
+/* Сообщения */
+.alert-success {
+    background-color: var(--mustard);
+    color: var(--graphite-dark);
+    border: none;
+}
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+.alert-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+.alert-warning {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+/* Рейтинг звёзды */
+.rating i {
+    color: var(--mustard);
+}
+
+/* Пагинация */
+.pagination .page-link {
+    background-color: var(--white);
+    color: var(--graphite);
+    border-color: var(--graphite);
+}
+.pagination .page-link:hover {
+    background-color: var(--mustard);
+    color: var(--white);
+}
+.pagination .active .page-link {
+    background-color: var(--graphite);
+    color: var(--mustard);
+    border-color: var(--graphite);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 30px 20px;
+    }
+    h2 {
+        font-size: 1.8rem;
+    }
+    .navbar-brand {
+        font-size: 1.5rem;
+    }
+}

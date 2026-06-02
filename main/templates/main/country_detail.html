@@ -1,0 +1,46 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{{ country.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>{{ country.name }}</h1>
+        <p><strong>Столица:</strong> {{ country.capital }}</p>
+        <p><strong>Язык:</strong> {{ country.official_language }}</p>
+        <p><strong>Валюта:</strong> {{ country.currency }}</p>
+        <p><strong>Часовой пояс:</strong> {{ country.timezone }}</p>
+        <p>{{ country.description|linebreaks }}</p>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5>Города</h5>
+                <ul>
+                    {% for city in cities %}
+                        <li><a href="{% url 'main:city_detail' city.slug %}">{{ city.name }}</a></li>
+                    {% empty %}
+                        <li>Нет городов</li>
+                    {% endfor %}
+                </ul>
+                <h5>Курорты</h5>
+                <ul>
+                    {% for resort in resorts %}
+                        <li><a href="{{ resort.get_absolute_url }}">{{ resort.name }}</a></li>
+                    {% empty %}
+                        <li>Нет курортов</li>
+                    {% endfor %}
+                </ul>
+                <h5>Маршруты</h5>
+                <ul>
+                    {% for route in routes %}
+                        <li><a href="{% url 'main:route_detail' route.slug %}">{{ route.name }}</a></li>
+                    {% empty %}
+                        <li>Нет маршрутов</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

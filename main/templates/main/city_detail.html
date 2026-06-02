@@ -1,0 +1,42 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{{ city.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>{{ city.name }}, {{ city.country.name }}</h1>
+        <p>{{ city.description|linebreaks }}</p>
+        <h3>Достопримечательности</h3>
+        <div class="row">
+            {% for attraction in attractions %}
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5>{{ attraction.name }}</h5>
+                            <p>{{ attraction.description|truncatewords:15 }}</p>
+                            <a href="{% url 'main:attraction_detail' attraction.id %}" class="btn btn-sm btn-outline-primary">Подробнее</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p>Нет достопримечательностей.</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5>Курорты в городе</h5>
+                <ul>
+                    {% for resort in resorts %}
+                        <li><a href="{{ resort.get_absolute_url }}">{{ resort.name }}</a></li>
+                    {% empty %}
+                        <li>Нет курортов</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

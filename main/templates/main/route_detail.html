@@ -1,0 +1,83 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}{{ route.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #route-map { height: 400px; margin-bottom: 20px; }
+    .gallery-img { height: 200px; object-fit: cover; cursor: pointer; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>{{ route.name }}</h1>
+        <p class="text-muted">{{ route.country.name }}{% if route.city %}, {{ route.city.name }}{% endif %}</p>
+        <div id="route-map"></div>
+        <div class="card mb-3">
+            <div class="card-body">
+                <p><strong>Длительность:</strong> {{ route.duration_hours }} ч</p>
+                <p><strong>Расстояние:</strong> {{ route.distance_km }} км</p>
+                <p><strong>Сложность:</strong> {{ route.get_difficulty_display }}</p>
+                <p><strong>Старт:</strong> {{ route.start_point }}</p>
+                <p><strong>Финиш:</strong> {{ route.end_point }}</p>
+                <p>{{ route.description|linebreaks }}</p>
+            </div>
+        </div>
+
+        <!-- Галерея изображений -->
+        {% if route.images.all %}
+            <h4>Фотографии маршрута</h4>
+            <div class="row">
+                {% for img in route.images.all %}
+                    <div class="col-md-4 mb-3">
+                        <img src="{{ img.image.url }}" class="img-fluid rounded gallery-img" alt="{{ img.caption|default:route.name }}">
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif route.image %}
+            <h4>Фотография</h4>
+            <img src="{{ route.image.url }}" class="img-fluid rounded">
+        {% endif %}
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5>Полезная информация</h5>
+                <p>Для прохождения маршрута рекомендуется удобная обувь и запас воды.</p>
+                <button class="btn btn-outline-primary w-100 favorite-btn" data-obj-type="route" data-obj-id="{{ route.id }}">
+                    <i class="bi bi-heart"></i> В избранное
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Карта маршрута (по координатам старта и финиша, если есть)
+        var startLat = {{ route.start_lat|default:"null" }};
+        var startLng = {{ route.start_lng|default:"null" }};
+        var endLat = {{ route.end_lat|default:"null" }};
+        var endLng = {{ route.end_lng|default:"null" }};
+
+        if (startLat && startLng && endLat && endLng) {
+            var map = L.map('route-map').setView([startLat, startLng], 12);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(map);
+            L.marker([startLat, startLng]).addTo(map).bindPopup('Старт: {{ route.start_point }}');
+            L.marker([endLat, endLng]).addTo(map).bindPopup('Финиш: {{ route.end_point }}');
+            // Простая линия
+            var polyline = L.polyline([[startLat, startLng], [endLat, endLng]], {color: '#e1ad01'}).addTo(map);
+            map.fitBounds(polyline.getBounds());
+        } else {
+            document.getElementById('route-map').innerHTML = '<div class="alert alert-info">Координаты маршрута не указаны.</div>';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>Бронирование #{{ booking.id }}</h3>
+    </div>
+    <div class="card-body">
+        <p><strong>Курорт:</strong> {{ booking.resort.name }}</p>
+        <p><strong>Даты:</strong> {{ booking.check_in }} – {{ booking.check_out }} ({{ booking.nights }} ночей)</p>
+        <p><strong>Гостей:</strong> {{ booking.guests }}</p>
+        <p><strong>Сумма:</strong> {{ booking.total_price }} ₽</p>
+        <p><strong>Статус:</strong> {{ booking.get_status_display }}</p>
+        {# <a href="{% url 'main:booking_pdf' booking.id %}" class="btn btn-secondary">Скачать PDF</a> #}
+    </div>
+</div>
+{% endblock %}

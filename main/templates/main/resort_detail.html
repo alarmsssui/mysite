@@ -1,0 +1,170 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}{{ resort.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
+<style>
+    .carousel-item img {
+        height: 400px;
+        object-fit: cover;
+    }
+    @media (max-width: 768px) {
+        .carousel-item img {
+            height: 250px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>{{ resort.name }}</h1>
+        <p class="text-muted">{{ resort.country.name }}, {{ resort.city.name }}</p>
+
+        <!-- Галерея (карусель) -->
+        {% if images %}
+            <div id="resortCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+                <div class="carousel-indicators">
+                    {% for img in images %}
+                        <button type="button" data-bs-target="#resortCarousel" data-bs-slide-to="{{ forloop.counter0 }}" {% if forloop.first %}class="active"{% endif %} aria-label="Slide {{ forloop.counter }}"></button>
+                    {% endfor %}
+                </div>
+                <div class="carousel-inner">
+                    {% for img in images %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <img src="{{ img.image.url }}" class="d-block w-100" alt="{{ img.caption|default:resort.name }}">
+                            {% if img.caption %}
+                                <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded">
+                                    <p>{{ img.caption }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#resortCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#resortCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+            </div>
+        {% else %}
+            <div class="bg-light text-center py-5 mb-4">
+                <i class="bi bi-image display-1 text-muted"></i>
+                <p class="mt-2">Нет фотографий</p>
+            </div>
+        {% endif %}
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>Описание</h5>
+                <p>{{ resort.description }}</p>
+                <h5>Что включено</h5>
+                <p>{{ resort.includes|linebreaks }}</p>
+            </div>
+        </div>
+
+        <!-- Отзывы -->
+        <h4>Отзывы ({{ reviews.count }})</h4>
+        {% if user.is_authenticated %}
+            <a href="{% url 'main:add_resort_review' resort.slug %}" class="btn btn-sm btn-primary mb-3">Оставить отзыв</a>
+        {% endif %}
+        {% for review in reviews %}
+            <div class="card mb-2">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ review.user.username }}</strong>
+                        <small>{{ review.created_at|date:"d.m.Y" }}</small>
+                    </div>
+                    <div class="rating mb-1">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <i class="bi bi-star-fill"></i>
+                            {% else %}
+                                <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <p>{{ review.text }}</p>
+                    {% if review.photo %}
+                        <img src="{{ review.photo.url }}" class="img-thumbnail" style="max-height: 100px;">
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <p>Пока нет отзывов.</p>
+        {% endfor %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-body">
+                <h3 class="text-primary">{{ resort.price_per_night_rub }} ₽ <small class="text-muted">/ночь</small></h3>
+                <p>Минимальный заезд: {{ resort.min_nights }} ночей</p>
+                <p>Тип питания: {{ resort.meal_type.name|default:"не указан" }}</p>
+
+                <form method="post" action="{% url 'main:book_resort' resort.slug %}" id="booking-form">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Выберите даты</label>
+                        <input type="text" id="date-range" class="form-control" placeholder="Заезд – выезд">
+                        <input type="hidden" id="check_in" name="check_in">
+                        <input type="hidden" id="check_out" name="check_out">
+                    </div>
+                    <div class="mb-3">
+                        <label for="guests" class="form-label">Количество гостей</label>
+                        <input type="number" id="guests" name="guests" class="form-control" min="1" max="10" value="2" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 mb-2">Забронировать</button>
+                </form>
+
+                <button class="btn btn-outline-warning w-100 favorite-btn" data-obj-type="resort" data-obj-id="{{ resort.id }}">
+                    <i class="bi bi-heart"></i> В избранное
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const bookedDates = [
+            {% for date in booked_dates %}
+                "{{ date|date:'Y-m-d' }}",
+            {% endfor %}
+        ];
+        const dateRangePicker = flatpickr("#date-range", {
+            mode: "range",
+            dateFormat: "Y-m-d",
+            locale: "ru",
+            disable: bookedDates,
+            minDate: "today",
+            onClose: function(selectedDates, dateStr, instance) {
+                if (selectedDates.length === 2) {
+                    const checkIn = selectedDates[0];
+                    const checkOut = selectedDates[1];
+                    const nights = Math.round((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+                    if (nights < {{ resort.min_nights }}) {
+                        alert(`Минимальное количество ночей: {{ resort.min_nights }}`);
+                        instance.clear();
+                        return;
+                    }
+                    document.getElementById('check_in').value = checkIn.toISOString().split('T')[0];
+                    document.getElementById('check_out').value = checkOut.toISOString().split('T')[0];
+                } else {
+                    document.getElementById('check_in').value = '';
+                    document.getElementById('check_out').value = '';
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

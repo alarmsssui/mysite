@@ -1,0 +1,60 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" class="rounded-circle mb-3" width="100">
+                {% else %}
+                    <i class="bi bi-person-circle display-1"></i>
+                {% endif %}
+                <h4>{{ profile.full_name|default:user.username }}</h4>
+                <p>{{ user.email }}</p>
+                <p>{{ profile.phone|default:"Телефон не указан" }}</p>
+                <a href="{% url 'main:edit_profile' %}" class="btn btn-outline-primary btn-sm">Редактировать</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Мои бронирования</h5>
+            </div>
+            <div class="card-body">
+                {% if bookings %}
+                    <ul class="list-group">
+                        {% for booking in bookings|slice:":5" %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                {{ booking.resort.name }} – {{ booking.check_in|date:"d.m.Y" }}
+                                <a href="{% url 'main:booking_detail' booking.id %}">Подробнее</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Нет бронирований.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h5>Избранное</h5>
+            </div>
+            <div class="card-body">
+                {% if favorites %}
+                    <ul class="list-group">
+                        {% for fav in favorites|slice:":5" %}
+                            <li class="list-group-item">{{ fav.content_object.name }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Избранное пусто.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

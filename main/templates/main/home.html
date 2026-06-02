@@ -1,0 +1,151 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    .search-section {
+        max-width: 600px;
+        margin: -40px auto 40px;
+        position: relative;
+        z-index: 10;
+    }
+    .autocomplete-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #ddd;
+        border-top: none;
+        max-height: 300px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .autocomplete-results a {
+        padding: 8px 12px;
+        display: block;
+        color: #333;
+        text-decoration: none;
+    }
+    .autocomplete-results a:hover {
+        background-color: var(--mustard);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Герой-секция -->
+<div class="hero-section bg-gradient rounded-4 p-5 mb-5">
+    <div class="col-md-8">
+        <h1 class="display-4 fw-bold">Путешествуйте с TravelGo</h1>
+        <p class="lead mb-4">Лучшие курорты, пешие маршруты и уникальные впечатления</p>
+        <a href="{% url 'main:resort_list' %}" class="btn btn-light btn-lg">Подобрать курорт</a>
+    </div>
+</div>
+
+<!-- Поисковая форма с автодополнением -->
+<div class="search-section">
+    <form class="d-flex" action="{% url 'main:search' %}" method="get" autocomplete="off">
+        <input class="form-control form-control-lg" type="search" id="search-input" name="q" placeholder="Найдите курорт или страну...">
+        <button class="btn btn-primary btn-lg ms-2" type="submit">Поиск</button>
+        <div id="autocomplete-results" class="autocomplete-results"></div>
+    </form>
+</div>
+
+<!-- Популярные страны -->
+<h2 class="mb-4">Популярные страны</h2>
+<div class="row g-4 mb-5">
+    {% for country in countries %}
+        <div class="col-md-4">
+            <div class="card h-100">
+                {% if country.image %}
+                    <img src="{{ country.image.url }}" class="card-img-top" alt="{{ country.name }}">
+                {% else %}
+                    <div class="bg-secondary text-center py-5">Фото</div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ country.name }}</h5>
+                    <p class="card-text">{{ country.description|truncatewords:15 }}</p>
+                    <a href="{% url 'main:country_detail' country.slug %}" class="btn btn-outline-primary">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Лучшие курорты -->
+<h2 class="mb-4">Лучшие курорты</h2>
+<div class="row g-4">
+    {% for resort in resorts %}
+        <div class="col-md-4">
+            <div class="card h-100">
+                <img src="
+                    {% if resort.images.first %}
+                        {{ resort.images.first.image.url }}
+                    {% else %}
+                        https://via.placeholder.com/300x200?text=No+Image
+                    {% endif %}" class="card-img-top" alt="{{ resort.name }}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ resort.name }}</h5>
+                    <p class="card-text">{{ resort.country.name }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-primary">{{ resort.price_per_night_rub }} ₽/ночь</span>
+                        <div class="rating">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= resort.rating %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <a href="{% url 'main:resort_detail' resort.slug %}" class="btn btn-sm btn-outline-primary mt-3">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('search-input');
+        const resultsDiv = document.getElementById('autocomplete-results');
+        if (!searchInput) return;
+
+        let timeoutId;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(timeoutId);
+            const query = this.value.trim();
+            if (!query) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+            timeoutId = setTimeout(() => {
+                fetch(`/autocomplete/?q=${encodeURIComponent(query)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.length) {
+                            resultsDiv.innerHTML = data.map(item => `<a href="${item.url}">${item.name} <span class="text-muted">(${item.type})</span></a>`).join('');
+                            resultsDiv.style.display = 'block';
+                        } else {
+                            resultsDiv.style.display = 'none';
+                        }
+                    });
+            }, 300);
+        });
+
+        // Скрывать при клике вне поля
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target)) {
+                resultsDiv.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

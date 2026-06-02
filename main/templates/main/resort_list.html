@@ -1,0 +1,127 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Курорты{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Курорты</h2>
+    <button id="compare-btn" class="btn btn-outline-primary" style="display: none;" onclick="window.location.href='/resort/compare/'">
+        <i class="bi bi-git-compare"></i> Сравнить выбранные (<span id="compare-count">0</span>)
+    </button>
+</div>
+
+<div class="row">
+    <!-- Боковая панель фильтра -->
+    <div class="col-md-3 mb-4">
+        <div class="card">
+            <div class="card-header bg-white fw-bold">Фильтр</div>
+            <div class="card-body">
+                <form method="get" id="filter-form">
+                    <div class="mb-3">
+                        <label class="form-label">Страна</label>
+                        <select name="country" class="form-select">
+                            <option value="">Все</option>
+                            {% for c in countries %}
+                                <option value="{{ c.id }}" {% if selected_country == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Тип питания</label>
+                        <select name="meal" class="form-select">
+                            <option value="">Любой</option>
+                            {% for meal in meal_types %}
+                                <option value="{{ meal.code }}" {% if selected_meal == meal.code %}selected{% endif %}>{{ meal.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Цена за ночь (₽)</label>
+                        <input type="number" name="price_min" class="form-control mb-2" placeholder="от" value="{{ selected_price_min }}">
+                        <input type="number" name="price_max" class="form-control" placeholder="до" value="{{ selected_price_max }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Рейтинг (от)</label>
+                        <select name="rating" class="form-select">
+                            <option value="">Любой</option>
+                            <option value="4.5" {% if selected_rating == '4.5' %}selected{% endif %}>4.5+</option>
+                            <option value="4.0" {% if selected_rating == '4.0' %}selected{% endif %}>4.0+</option>
+                            <option value="3.5" {% if selected_rating == '3.5' %}selected{% endif %}>3.5+</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Применить</button>
+                    <a href="{% url 'main:resort_list' %}" class="btn btn-outline-secondary w-100 mt-2">Сбросить</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Список курортов -->
+    <div class="col-md-9">
+        <div class="row g-4">
+            {% for resort in page_obj %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 position-relative">
+                        <!-- Чекбокс сравнения -->
+                        <div class="position-absolute top-0 end-0 mt-2 me-2">
+                            <input type="checkbox" class="compare-checkbox" value="{{ resort.id }}" style="width: 20px; height: 20px;">
+                        </div>
+                        {% if resort.images.first %}
+                            <img src="{{ resort.images.first.image.url }}" class="card-img-top" alt="{{ resort.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-secondary text-center py-5 text-white">Нет фото</div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ resort.name }}</h5>
+                            <p class="card-text text-muted">{{ resort.country.name }}, {{ resort.city.name }}</p>
+                            <p class="card-text">{{ resort.description|truncatewords:15 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold text-primary">{{ resort.price_per_night_rub }} ₽/ночь</span>
+                                <div class="rating">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= resort.rating %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <span class="badge bg-secondary">{{ resort.meal_type.name|default:"—" }}</span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent d-flex justify-content-between">
+                            <a href="{{ resort.get_absolute_url }}" class="btn btn-sm btn-outline-primary">Подробнее</a>
+                            <a href="{% url 'main:book_resort' resort.slug %}" class="btn btn-sm btn-success">Забронировать</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-emoji-frown display-1"></i>
+                    <h3>Курорты не найдены</h3>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if page_obj.has_other_pages %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">«</a></li>
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Назад</a></li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Вперёд</a></li>
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">»</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2>Бронирование {{ resort.name }}</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="mb-3">
+                <label class="form-label">Промокод</label>
+                <div class="input-group">
+                    <input type="text" id="promo-code" class="form-control" placeholder="Введите код">
+                    <button class="btn btn-outline-secondary" id="apply-promo">Применить</button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Подтвердить бронирование</button>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById('apply-promo').addEventListener('click', function() {
+        const code = document.getElementById('promo-code').value;
+        fetch("{% url 'main:apply_promo' %}", {
+            method: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            body: new URLSearchParams({'code': code})
+        }).then(() => location.reload());
+    });
+</script>
+{% endblock %}

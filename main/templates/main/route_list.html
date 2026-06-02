@@ -1,0 +1,60 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Пешие маршруты{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-bold">Фильтр</div>
+            <div class="card-body">
+                <form method="get">
+                    <div class="mb-3">
+                        <label>Страна</label>
+                        <select name="country" class="form-select">
+                            <option value="">Все</option>
+                            {% for c in countries %}
+                                <option value="{{ c.id }}" {% if selected_country == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Сложность</label>
+                        <select name="difficulty" class="form-select">
+                            <option value="">Любая</option>
+                            <option value="easy" {% if selected_difficulty == 'easy' %}selected{% endif %}>Лёгкий</option>
+                            <option value="medium" {% if selected_difficulty == 'medium' %}selected{% endif %}>Средний</option>
+                            <option value="hard" {% if selected_difficulty == 'hard' %}selected{% endif %}>Сложный</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Применить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-9">
+        <div class="row">
+            {% for route in page_obj %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        {% if route.image %}
+                            <img src="{{ route.image.url }}" class="card-img-top" alt="{{ route.name }}">
+                        {% else %}
+                            <div class="bg-light text-center py-5">🏞️</div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ route.name }}</h5>
+                            <p class="card-text text-muted">{{ route.country.name }}</p>
+                            <p class="card-text">{{ route.distance_km }} км, {{ route.duration_hours }} ч</p>
+                            <a href="{% url 'main:route_detail' route.slug %}" class="btn btn-sm btn-outline-primary">Подробнее</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p>Маршрутов не найдено.</p>
+            {% endfor %}
+        </div>
+        {% include 'main/pagination.html' with page_obj=page_obj %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Статус бронирования</title>
+</head>
+<body>
+    <h2>Здравствуйте, {{ booking.user.username }}!</h2>
+    <p>Статус вашего бронирования <strong>#{{ booking.id }}</strong> изменился.</p>
+    <p><strong>Новый статус:</strong> {{ booking.get_status_display }}</p>
+    <p>Вы можете просмотреть подробности в личном кабинете:</p>
+    <p><a href="{{ site_url }}{% url 'main:booking_detail' booking.id %}">Перейти к бронированию</a></p>
+    <p>С уважением,<br>Команда TravelGo</p>
+</body>
+</html>

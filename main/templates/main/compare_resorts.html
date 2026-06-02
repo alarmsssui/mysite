@@ -1,0 +1,44 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Сравнение курортов{% endblock %}
+
+{% block content %}
+<h2>Сравнение курортов</h2>
+<div id="compare-container" class="row">
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-info-circle display-1"></i>
+        <p>Загрузка...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const compareIds = JSON.parse(localStorage.getItem('compare_resorts') || '[]');
+    if (compareIds.length < 2) {
+        document.getElementById('compare-container').innerHTML = '<div class="col-12 text-center"><p>Выберите минимум 2 курорта для сравнения.</p><a href="/resorts/" class="btn btn-primary">Вернуться к списку</a></div>';
+    } else {
+        fetch("{% url 'main:compare_resorts' %}", {
+            method: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            body: new URLSearchParams({'ids': compareIds.join(',')})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success && data.resorts.length) {
+                let html = '<table class="table table-bordered">\n';
+                html += '<tr><th>Параметр</th>' + data.resorts.map(r => `<th>${r.name}</th>`).join('') + '</tr>\n';
+                const fields = ['country', 'price', 'rating', 'meal', 'min_nights', 'description'];
+                fields.forEach(f => {
+                    html += `<tr><td><strong>${f}</strong></td>${data.resorts.map(r => `<td>${r[f]}</td>`).join('')}</tr>\n`;
+                });
+                html += '</table>';
+                document.getElementById('compare-container').innerHTML = html;
+            } else {
+                document.getElementById('compare-container').innerHTML = '<div class="alert alert-danger">Ошибка загрузки данных.</div>';
+            }
+        });
+    }
+</script>
+{% endblock %}
